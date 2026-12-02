@@ -29,6 +29,9 @@ public class Recepies {
 
         recipes.put("Enchanted Iron Block", Map.of("Enchanted Iron", 160));
         recipes.put("Enchanted Iron", Map.of("Iron", 160));
+
+        recipes.put("Enchanted Redstone Block", Map.of("Enchanted Redstone", 160));
+        recipes.put("Enchanted Redstone", Map.of("Redstone", 160));
     }
 
     static void addItem(String item, int amount) {
@@ -36,18 +39,18 @@ public class Recepies {
         System.out.println("Added " + amount + "x " + item);
     }
 
-    static void printNeeds(String target) {
+    static void printNeeds(String target, boolean detailed) {
         Map<String, Integer> available = new HashMap<>(inventory);
         Map<String, Integer> stillNeeded = new TreeMap<>();
 
-        breakDown(target, 1, "", available, stillNeeded);
+        breakDown(target, 1, "", detailed, available, stillNeeded);
 
         System.out.println("\nStill needed:");
         stillNeeded.forEach((item, amount) ->
                 System.out.println(amount + "x " + item));
     }
 
-    private static void breakDown(String item, int amount, String indent,
+    private static void breakDown(String item, int amount, String indent, boolean detailed,
                                   Map<String, Integer> available,
                                   Map<String, Integer> stillNeeded) {
         int owned = available.getOrDefault(item, 0);
@@ -62,12 +65,32 @@ public class Recepies {
 
         System.out.println(indent + missing + "x " + item);
 
-        if (!recipes.containsKey(item)) {
+        if (isBaseItem(item) || (!detailed && isLastCraftStep(item))) {
             stillNeeded.merge(item, missing, Integer::sum);
             return;
         }
 
         recipes.get(item).forEach((ingredient, count) ->
-                breakDown(ingredient, count * missing, indent + "   ", available, stillNeeded));
+                breakDown(ingredient, count * missing, indent + "   ", detailed, available, stillNeeded));
+    }
+
+    private static boolean isBaseItem(String item) {
+        return !recipes.containsKey(item);
+    }
+
+    private static boolean isLastCraftStep(String item) {
+        return recipes.get(item).keySet().stream().allMatch(Recepies::isBaseItem);
+    }
+
+    static void printInventory() {
+        System.out.println("\nYou have:");
+
+        if (inventory.isEmpty()) {
+            System.out.println("Nothing yet.");
+            return;
+        }
+
+        new TreeMap<>(inventory).forEach((item, amount) ->
+                System.out.println(amount + "x " + item));
     }
 }

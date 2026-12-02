@@ -9,7 +9,8 @@ public class Main {
         while (true) {
             System.out.println("\n1 = I got something");
             System.out.println("2 = Show what I need");
-            System.out.println("3 = Quit");
+            System.out.println("3 = Show what I have");
+            System.out.println("4 = Quit");
             System.out.print("Choice: ");
 
             String choice = scanner.nextLine().trim();
@@ -22,8 +23,13 @@ public class Main {
                     int amount = Integer.parseInt(scanner.nextLine().trim());
                     Recepies.addItem(item, amount);
                 }
-                case "2" -> Recepies.printNeeds("Drill");
-                case "3" -> {
+                case "2" -> {
+                    System.out.print("Detailed? (y/n) ");
+                    boolean detailed = scanner.nextLine().trim().equalsIgnoreCase("y");
+                    Recepies.printNeeds("Drill", detailed);
+                }
+                case "3" -> Recepies.printInventory();
+                case "4" -> {
                     return;
                 }
                 default -> System.out.println("Invalid choice.");
