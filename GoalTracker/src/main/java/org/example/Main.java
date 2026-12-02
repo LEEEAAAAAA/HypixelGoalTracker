@@ -1,0 +1,33 @@
+package org.example;
+
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("\n1 = I got something");
+            System.out.println("2 = Show what I need");
+            System.out.println("3 = Quit");
+            System.out.print("Choice: ");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1" -> {
+                    System.out.print("Which item do you have? ");
+                    String item = scanner.nextLine().trim();
+                    System.out.print("How many? ");
+                    int amount = Integer.parseInt(scanner.nextLine().trim());
+                    Recepies.addItem(item, amount);
+                }
+                case "2" -> Recepies.printNeeds("Drill");
+                case "3" -> {
+                    return;
+                }
+                default -> System.out.println("Invalid choice.");
+            }
+        }
+    }
+}
