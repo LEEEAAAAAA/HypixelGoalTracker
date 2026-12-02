@@ -6,8 +6,7 @@ import java.util.TreeMap;
 
 public class Recepies {
 
-    static final Map<String, Map<String, Integer>> recipes = new HashMap<>();
-    static final Map<String, Integer> inventory = new HashMap<>();
+    private static final Map<String, Map<String, Integer>> recipes = new HashMap<>();
 
     static {
         recipes.put("Drill", Map.of("Mithril Bar", 3, "Tube", 1, "Drill Monitor", 1));
@@ -34,13 +33,8 @@ public class Recepies {
         recipes.put("Enchanted Redstone", Map.of("Redstone", 160));
     }
 
-    static void addItem(String item, int amount) {
-        inventory.merge(item, amount, Integer::sum);
-        System.out.println("Added " + amount + "x " + item);
-    }
-
     static void printNeeds(String target, boolean detailed) {
-        Map<String, Integer> available = new HashMap<>(inventory);
+        Map<String, Integer> available = Inventory.copy();
         Map<String, Integer> stillNeeded = new TreeMap<>();
 
         breakDown(target, 1, "", detailed, available, stillNeeded);
@@ -80,17 +74,5 @@ public class Recepies {
 
     private static boolean isLastCraftStep(String item) {
         return recipes.get(item).keySet().stream().allMatch(Recepies::isBaseItem);
-    }
-
-    static void printInventory() {
-        System.out.println("\nYou have:");
-
-        if (inventory.isEmpty()) {
-            System.out.println("Nothing yet.");
-            return;
-        }
-
-        new TreeMap<>(inventory).forEach((item, amount) ->
-                System.out.println(amount + "x " + item));
     }
 }

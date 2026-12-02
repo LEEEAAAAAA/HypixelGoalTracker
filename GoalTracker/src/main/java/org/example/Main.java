@@ -4,6 +4,7 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        Inventory.load();
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
@@ -21,14 +22,14 @@ public class Main {
                     String item = scanner.nextLine().trim();
                     System.out.print("How many? ");
                     int amount = Integer.parseInt(scanner.nextLine().trim());
-                    Recepies.addItem(item, amount);
+                    Inventory.add(item, amount);
                 }
                 case "2" -> {
                     System.out.print("Detailed? (y/n) ");
                     boolean detailed = scanner.nextLine().trim().equalsIgnoreCase("y");
                     Recepies.printNeeds("Drill", detailed);
                 }
-                case "3" -> Recepies.printInventory();
+                case "3" -> Inventory.print();
                 case "4" -> {
                     return;
                 }
