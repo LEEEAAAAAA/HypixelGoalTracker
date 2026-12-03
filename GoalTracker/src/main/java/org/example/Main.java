@@ -11,7 +11,8 @@ public class Main {
             System.out.println("\n1 = I got something");
             System.out.println("2 = Show what I need");
             System.out.println("3 = Show what I have");
-            System.out.println("4 = Quit");
+            System.out.println("4 = Time per item");
+            System.out.println("5 = Quit");
             System.out.print("Choice: ");
 
             String choice = scanner.nextLine().trim();
@@ -30,7 +31,8 @@ public class Main {
                     Recepies.printNeeds("Drill", detailed);
                 }
                 case "3" -> Inventory.print();
-                case "4" -> {
+                case "4" -> Stats.printTimePerItem("Drill");
+                case "5" -> {
                     return;
                 }
                 default -> System.out.println("Invalid choice.");

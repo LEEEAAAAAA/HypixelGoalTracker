@@ -1,6 +1,8 @@
 package org.example;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -34,30 +36,44 @@ public class Recepies {
     }
 
     static void printNeeds(String target, boolean detailed) {
-        Map<String, Integer> available = Inventory.copy();
-        Map<String, Integer> stillNeeded = new TreeMap<>();
+        List<String> tree = new ArrayList<>();
+        Map<String, Integer> stillNeeded = calculate(target, detailed, tree);
 
-        breakDown(target, 1, "", detailed, available, stillNeeded);
+        tree.forEach(System.out::println);
 
         System.out.println("\nStill needed:");
         stillNeeded.forEach((item, amount) ->
                 System.out.println(amount + "x " + item));
     }
 
+    static Map<String, Integer> rawNeeds(String target) {
+        return calculate(target, true, new ArrayList<>());
+    }
+
+    private static Map<String, Integer> calculate(String target, boolean detailed, List<String> tree) {
+        Map<String, Integer> available = Inventory.copy();
+        Map<String, Integer> stillNeeded = new TreeMap<>();
+
+        breakDown(target, 1, "", detailed, available, stillNeeded, tree);
+
+        return stillNeeded;
+    }
+
     private static void breakDown(String item, int amount, String indent, boolean detailed,
                                   Map<String, Integer> available,
-                                  Map<String, Integer> stillNeeded) {
+                                  Map<String, Integer> stillNeeded,
+                                  List<String> tree) {
         int owned = available.getOrDefault(item, 0);
         int used = Math.min(owned, amount);
         int missing = amount - used;
         available.put(item, owned - used);
 
         if (missing == 0) {
-            System.out.println(indent + "✓ " + item);
+            tree.add(indent + "✓ " + item);
             return;
         }
 
-        System.out.println(indent + missing + "x " + item);
+        tree.add(indent + missing + "x " + item);
 
         if (isBaseItem(item) || (!detailed && isLastCraftStep(item))) {
             stillNeeded.merge(item, missing, Integer::sum);
@@ -65,7 +81,7 @@ public class Recepies {
         }
 
         recipes.get(item).forEach((ingredient, count) ->
-                breakDown(ingredient, count * missing, indent + "   ", detailed, available, stillNeeded));
+                breakDown(ingredient, count * missing, indent + "   ", detailed, available, stillNeeded, tree));
     }
 
     private static boolean isBaseItem(String item) {

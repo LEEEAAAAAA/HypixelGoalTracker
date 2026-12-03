@@ -1,0 +1,4 @@
+Enchanted Redstone=192
+Enchanted Diamond=10
+Enchanted Iron=22
+Enchanted Coal=51
